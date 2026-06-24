@@ -1,189 +1,588 @@
-<!DOCTYPE html>
-<html>
-<head>
-<meta charset="UTF-8">
+
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=Inter:wght@300;400;500&display=swap');
-  *{margin:0;padding:0;box-sizing:border-box;}
-  :root{
-    --ink:#0a0a0f;--paper:#f5f0e8;--gold:#c9a84c;--gold2:#e8c97a;
-    --dim:#1a1a2e;--accent:#8b1a1a;--muted:#6b6356;--spine:#16213e;
-  }
-  html{scroll-behavior:smooth;}
-  body{background:var(--ink);color:var(--paper);font-family:'Inter',sans-serif;overflow-x:hidden;min-height:100vh;}
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Inter:wght@300;400;500;600&display=swap');
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --gold:#c9a84c;--gold2:#e8c97a;--gold3:#f5d98b;
+  --ink:#06060e;--paper:#f5f0e8;--dim:#0f0f1e;
+  --accent:#7b1a1a;--spine:#0d1b2e;
+  --glass:rgba(255,255,255,0.04);
+  --glass-border:rgba(201,168,76,0.18);
+}
+html{scroll-behavior:smooth;}
+body{background:var(--ink);color:var(--paper);font-family:'Inter',sans-serif;overflow-x:hidden;}
 
-  nav{
-    position:fixed;top:0;left:0;right:0;z-index:100;
-    background:rgba(10,10,15,0.92);backdrop-filter:blur(12px);
-    border-bottom:1px solid rgba(201,168,76,0.2);
-    display:flex;align-items:center;justify-content:space-between;
-    padding:0 2.5rem;height:60px;
-  }
-  .nav-logo{font-family:'Playfair Display',serif;font-size:1.1rem;color:var(--gold);letter-spacing:2px;font-weight:700;}
-  .nav-links{display:flex;gap:2rem;list-style:none;}
-  .nav-links a{color:rgba(245,240,232,0.7);text-decoration:none;font-size:0.8rem;letter-spacing:1.5px;text-transform:uppercase;transition:color 0.3s;}
-  .nav-links a:hover{color:var(--gold);}
+/* ── LOADER ── */
+#loader{
+  position:fixed;inset:0;z-index:9999;
+  background:var(--ink);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  transition:opacity 0.8s ease,visibility 0.8s;
+}
+#loader.done{opacity:0;visibility:hidden;}
+.loader-book{
+  width:80px;height:100px;position:relative;transform-style:preserve-3d;
+  animation:loaderSpin 2s ease-in-out infinite;
+}
+@keyframes loaderSpin{
+  0%{transform:rotateY(0deg);}
+  50%{transform:rotateY(-30deg);}
+  100%{transform:rotateY(0deg);}
+}
+.loader-cover{
+  position:absolute;inset:0;
+  background:linear-gradient(135deg,#1a0a0a,var(--accent));
+  border:2px solid var(--gold);border-radius:2px 6px 6px 2px;
+}
+.loader-pages{
+  position:absolute;top:4px;left:8px;right:8px;bottom:4px;
+  background:var(--paper);border-radius:0 4px 4px 0;
+  overflow:hidden;
+}
+.loader-pages::after{
+  content:'';position:absolute;inset:0;
+  background:repeating-linear-gradient(transparent,transparent 8px,rgba(0,0,0,0.07) 8px,rgba(0,0,0,0.07) 9px);
+}
+.loader-pct{color:var(--gold);font-size:0.7rem;letter-spacing:3px;text-transform:uppercase;margin-top:1.5rem;}
 
-  #hero{min-height:100vh;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;padding-top:60px;}
-  .hero-bg{position:absolute;inset:0;background:linear-gradient(135deg,#0a0a0f 0%,#16213e 50%,#0a0a0f 100%);}
-  .page-float{position:absolute;width:120px;height:160px;background:var(--paper);border-radius:2px 8px 8px 2px;opacity:0.04;animation:floatPage 8s ease-in-out infinite;}
-  .page-float:nth-child(1){top:15%;left:8%;animation-delay:0s;transform:rotate(-15deg);}
-  .page-float:nth-child(2){top:60%;left:5%;animation-delay:2s;transform:rotate(10deg);width:80px;height:110px;}
-  .page-float:nth-child(3){top:20%;right:10%;animation-delay:1s;transform:rotate(20deg);width:90px;height:120px;}
-  .page-float:nth-child(4){top:65%;right:8%;animation-delay:3s;transform:rotate(-8deg);}
-  .page-float:nth-child(5){top:40%;left:2%;animation-delay:4s;transform:rotate(25deg);width:70px;height:95px;}
-  @keyframes floatPage{0%,100%{transform:translateY(0) rotate(-15deg);}50%{transform:translateY(-20px) rotate(-12deg);}}
-  .spine-line{position:absolute;left:50%;top:0;bottom:0;width:1px;background:linear-gradient(to bottom,transparent,rgba(201,168,76,0.3),transparent);animation:spineGlow 3s ease-in-out infinite;}
-  @keyframes spineGlow{0%,100%{opacity:0.3;}50%{opacity:0.8;}}
-  .hero-content{position:relative;z-index:2;text-align:center;max-width:760px;padding:2rem;}
-  .hero-eyebrow{font-size:0.72rem;letter-spacing:4px;text-transform:uppercase;color:var(--gold);margin-bottom:1.5rem;animation:fadeUp 0.8s ease 0.2s both;}
-  .hero-photo-wrapper{width:130px;height:130px;border-radius:50%;margin:0 auto 1.5rem;position:relative;animation:fadeUp 0.8s ease 0.3s both;}
-  .hero-photo-wrapper::before{content:'';position:absolute;inset:-4px;border-radius:50%;background:conic-gradient(var(--gold),var(--gold2),var(--gold));animation:spinRing 4s linear infinite;}
-  @keyframes spinRing{to{transform:rotate(360deg);}}
-  .hero-photo-inner{position:absolute;inset:4px;border-radius:50%;background:#2a2040;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:2.8rem;font-weight:700;color:var(--gold);}
-  .hero-name{font-family:'Playfair Display',serif;font-size:clamp(2.4rem,6vw,4rem);font-weight:900;line-height:1.1;color:var(--paper);animation:fadeUp 0.8s ease 0.4s both;}
-  .hero-name span{color:var(--gold);}
-  .hero-tagline{font-size:1rem;color:rgba(245,240,232,0.6);margin:1rem 0 2rem;font-style:italic;animation:fadeUp 0.8s ease 0.5s both;}
-  .hero-cta{display:inline-flex;align-items:center;gap:0.75rem;padding:0.9rem 2.2rem;border:1px solid var(--gold);color:var(--gold);text-decoration:none;font-size:0.8rem;letter-spacing:2px;text-transform:uppercase;transition:all 0.3s;animation:fadeUp 0.8s ease 0.6s both;cursor:pointer;background:transparent;}
-  .hero-cta:hover{background:var(--gold);color:var(--ink);}
-  @keyframes fadeUp{from{opacity:0;transform:translateY(24px);}to{opacity:1;transform:translateY(0);}}
+/* ── NAV ── */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:200;
+  height:58px;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 2.5rem;
+  background:rgba(6,6,14,0.7);
+  backdrop-filter:blur(20px) saturate(1.5);
+  border-bottom:1px solid rgba(201,168,76,0.12);
+}
+.nav-logo{
+  font-family:'Playfair Display',serif;
+  font-size:1rem;color:var(--gold);letter-spacing:3px;font-weight:700;
+}
+.nav-links{display:flex;gap:2.2rem;list-style:none;}
+.nav-links a{
+  color:rgba(245,240,232,0.55);text-decoration:none;
+  font-size:0.72rem;letter-spacing:2px;text-transform:uppercase;
+  transition:color 0.3s;position:relative;
+}
+.nav-links a::after{
+  content:'';position:absolute;bottom:-4px;left:0;right:0;height:1px;
+  background:var(--gold);transform:scaleX(0);transition:transform 0.3s;
+}
+.nav-links a:hover{color:var(--gold);}
+.nav-links a:hover::after{transform:scaleX(1);}
 
-  .scroll-arrow{
-    position:absolute;bottom:2rem;left:50%;transform:translateX(-50%);
-    display:flex;flex-direction:column;align-items:center;gap:0;
-    cursor:pointer;
-  }
-  .scroll-arrow svg{overflow:visible;}
-  .scroll-word{font-size:0.65rem;letter-spacing:3px;text-transform:uppercase;color:rgba(201,168,76,0.5);margin-bottom:10px;}
+/* ── HERO ── */
+#hero{
+  min-height:100vh;display:flex;align-items:center;justify-content:center;
+  position:relative;overflow:hidden;padding-top:58px;
+  perspective:1200px;
+}
+.hero-bg-canvas{position:absolute;inset:0;pointer-events:none;}
+.hero-grid{
+  position:absolute;inset:0;
+  background-image:
+    linear-gradient(rgba(201,168,76,0.04) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(201,168,76,0.04) 1px,transparent 1px);
+  background-size:60px 60px;
+  animation:gridPan 20s linear infinite;
+}
+@keyframes gridPan{from{transform:translateY(0);}to{transform:translateY(60px);}}
+.hero-glow{
+  position:absolute;top:30%;left:50%;transform:translate(-50%,-50%);
+  width:500px;height:500px;border-radius:50%;
+  background:radial-gradient(circle,rgba(201,168,76,0.07) 0%,transparent 70%);
+  animation:glowPulse 4s ease-in-out infinite;
+}
+@keyframes glowPulse{0%,100%{transform:translate(-50%,-50%) scale(1);}50%{transform:translate(-50%,-50%) scale(1.2);}}
 
-  section{padding:6rem 2rem;max-width:1000px;margin:0 auto;}
-  .section-label{font-size:0.7rem;letter-spacing:4px;text-transform:uppercase;color:var(--gold);margin-bottom:0.75rem;}
-  .section-title{font-family:'Playfair Display',serif;font-size:clamp(1.8rem,4vw,2.8rem);font-weight:700;color:var(--paper);margin-bottom:1rem;position:relative;display:inline-block;}
-  .section-title::after{content:'';position:absolute;bottom:-8px;left:0;width:60px;height:2px;background:var(--gold);}
-  .section-divider{width:100%;height:1px;background:linear-gradient(to right,transparent,rgba(201,168,76,0.3),transparent);margin:5rem 0 0;}
+/* 3D Floating book hero */
+.book-3d-hero{
+  position:absolute;right:8%;top:50%;
+  transform:translateY(-50%);
+  width:160px;height:200px;
+  transform-style:preserve-3d;
+  animation:bookFloat3d 6s ease-in-out infinite;
+}
+@keyframes bookFloat3d{
+  0%,100%{transform:translateY(-50%) rotateY(-20deg) rotateX(5deg);}
+  50%{transform:translateY(calc(-50% - 15px)) rotateY(-15deg) rotateX(8deg);}
+}
+.b3d-cover{
+  position:absolute;inset:0;
+  background:linear-gradient(160deg,#2a0808 0%,var(--accent) 40%,#0d1b2e 100%);
+  border-radius:2px 8px 8px 2px;
+  border-right:3px solid var(--gold);
+  transform:translateZ(12px);
+  box-shadow:-8px 8px 30px rgba(0,0,0,0.8),inset 0 0 60px rgba(0,0,0,0.3);
+}
+.b3d-cover-text{
+  padding:1.5rem 1rem;color:var(--paper);
+  font-family:'Playfair Display',serif;font-size:0.82rem;line-height:1.4;font-weight:700;
+}
+.b3d-cover-sub{
+  font-size:0.55rem;letter-spacing:2px;text-transform:uppercase;
+  color:var(--gold);margin-top:0.5rem;
+}
+.b3d-spine{
+  position:absolute;left:-14px;top:0;bottom:0;width:14px;
+  background:linear-gradient(90deg,#0a0a0f,#1a1a1a);
+  border-radius:4px 0 0 4px;
+  transform:rotateY(-90deg) translateZ(0px) translateX(-7px);
+  transform-origin:right;
+}
+.b3d-pages{
+  position:absolute;inset:2px;right:-6px;
+  background:var(--paper);border-radius:0 6px 6px 0;
+  transform:translateZ(0px);
+}
+.b3d-pages::after{
+  content:'';position:absolute;inset:0;
+  background:repeating-linear-gradient(transparent,transparent 10px,rgba(0,0,0,0.05) 10px,rgba(0,0,0,0.05) 11px);
+}
 
-  .about-grid{display:grid;grid-template-columns:1fr 1fr;gap:4rem;margin-top:3rem;align-items:start;}
-  .about-text p{font-size:0.95rem;line-height:1.9;color:rgba(245,240,232,0.75);margin-bottom:1.2rem;}
-  .about-stats{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;}
-  .stat-card{border:1px solid rgba(201,168,76,0.2);padding:1.5rem;text-align:center;transition:border-color 0.3s;}
-  .stat-card:hover{border-color:var(--gold);}
-  .stat-num{font-family:'Playfair Display',serif;font-size:2.2rem;font-weight:700;color:var(--gold);}
-  .stat-label{font-size:0.72rem;letter-spacing:2px;text-transform:uppercase;color:rgba(245,240,232,0.5);margin-top:0.4rem;}
-  .lang-pills{display:flex;flex-wrap:wrap;gap:0.5rem;margin-top:1.5rem;}
-  .lang-pill{padding:0.3rem 0.8rem;border:1px solid rgba(201,168,76,0.3);font-size:0.72rem;letter-spacing:1px;color:rgba(245,240,232,0.6);border-radius:1px;}
+.hero-content{
+  position:relative;z-index:2;
+  text-align:center;max-width:680px;padding:2rem;
+  left:-5%;
+}
+.hero-eyebrow{
+  display:inline-flex;align-items:center;gap:0.75rem;
+  font-size:0.68rem;letter-spacing:5px;text-transform:uppercase;color:var(--gold);
+  margin-bottom:1.5rem;
+  animation:slideIn 1s cubic-bezier(0.16,1,0.3,1) 0.2s both;
+}
+.hero-eyebrow::before,.hero-eyebrow::after{content:'';flex:1;height:1px;background:var(--gold);opacity:0.4;}
+.hero-photo-wrap{
+  width:120px;height:120px;border-radius:50%;
+  margin:0 auto 1.5rem;position:relative;
+  animation:slideIn 1s cubic-bezier(0.16,1,0.3,1) 0.35s both;
+}
+.hero-photo-ring{
+  position:absolute;inset:-5px;border-radius:50%;
+  background:conic-gradient(from 0deg,transparent 0%,var(--gold) 30%,var(--gold2) 50%,var(--gold) 70%,transparent 100%);
+  animation:ringRotate 3s linear infinite;
+}
+@keyframes ringRotate{to{transform:rotate(360deg);}}
+.hero-photo-inner{
+  position:absolute;inset:5px;border-radius:50%;
+  background:linear-gradient(135deg,#1a1030,#2a2040);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Playfair Display',serif;font-size:2.5rem;font-weight:900;color:var(--gold);
+}
+.hero-name{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(2.6rem,6vw,4.2rem);font-weight:900;line-height:1.05;
+  color:var(--paper);
+  animation:slideIn 1s cubic-bezier(0.16,1,0.3,1) 0.45s both;
+}
+.hero-name .accent{
+  color:transparent;
+  -webkit-text-stroke:1px var(--gold);
+  font-style:italic;
+}
+.hero-tagline{
+  font-size:0.92rem;color:rgba(245,240,232,0.5);
+  margin:1.2rem 0 2rem;font-style:italic;letter-spacing:0.5px;
+  animation:slideIn 1s cubic-bezier(0.16,1,0.3,1) 0.55s both;
+}
+.hero-btns{
+  display:flex;gap:1rem;justify-content:center;
+  animation:slideIn 1s cubic-bezier(0.16,1,0.3,1) 0.65s both;
+}
+.btn-primary{
+  padding:0.85rem 2rem;background:var(--gold);color:var(--ink);
+  font-size:0.75rem;letter-spacing:2px;text-transform:uppercase;font-weight:600;
+  border:none;cursor:pointer;
+  clip-path:polygon(8px 0%,100% 0%,calc(100% - 8px) 100%,0% 100%);
+  transition:background 0.3s,transform 0.2s;
+}
+.btn-primary:hover{background:var(--gold2);transform:translateY(-2px);}
+.btn-ghost{
+  padding:0.85rem 2rem;background:transparent;color:var(--gold);
+  font-size:0.75rem;letter-spacing:2px;text-transform:uppercase;
+  border:1px solid rgba(201,168,76,0.4);cursor:pointer;
+  transition:all 0.3s;
+}
+.btn-ghost:hover{background:rgba(201,168,76,0.08);border-color:var(--gold);}
 
-  .book-project{display:grid;grid-template-columns:280px 1fr;gap:0;margin-top:3rem;border:1px solid rgba(201,168,76,0.15);position:relative;overflow:hidden;transition:transform 0.3s;}
-  .book-project:hover{transform:translateY(-4px);}
-  .book-spine-visual{background:linear-gradient(180deg,#1a0a0a 0%,var(--accent) 30%,#0d1b2a 100%);padding:2.5rem 1.5rem;display:flex;flex-direction:column;justify-content:space-between;border-right:3px solid var(--gold);position:relative;overflow:hidden;}
-  .book-spine-visual::before{content:'';position:absolute;top:0;left:0;right:0;bottom:0;background:repeating-linear-gradient(0deg,transparent,transparent 20px,rgba(201,168,76,0.03) 20px,rgba(201,168,76,0.03) 21px);}
-  .book-spine-title{font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:700;color:var(--paper);line-height:1.3;position:relative;}
-  .book-spine-pub{font-size:0.7rem;letter-spacing:3px;text-transform:uppercase;color:var(--gold);position:relative;margin-top:1rem;}
-  .book-spine-year{font-family:'Playfair Display',serif;font-size:3rem;font-weight:900;color:rgba(201,168,76,0.15);position:relative;line-height:1;}
-  .book-pages{background:#f5f0e8;padding:2.5rem;color:var(--ink);position:relative;overflow:hidden;}
-  .book-pages::before{content:'';position:absolute;left:0;top:0;bottom:0;width:20px;background:linear-gradient(to right,rgba(0,0,0,0.12),transparent);}
-  .book-pages::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(transparent,transparent 31px,rgba(0,0,0,0.06) 31px,rgba(0,0,0,0.06) 32px);pointer-events:none;}
-  .book-type-tag{display:inline-block;background:var(--accent);color:var(--paper);font-size:0.65rem;letter-spacing:2px;text-transform:uppercase;padding:0.25rem 0.75rem;margin-bottom:1rem;}
-  .book-desc{font-size:0.92rem;line-height:1.8;color:#2a2218;position:relative;z-index:1;}
-  .book-roles{display:flex;flex-wrap:wrap;gap:0.5rem;margin-top:1.5rem;position:relative;z-index:1;}
-  .book-role-tag{padding:0.3rem 0.8rem;background:rgba(0,0,0,0.08);font-size:0.7rem;letter-spacing:1px;text-transform:uppercase;color:var(--accent);border:1px solid rgba(139,26,26,0.2);}
-  .page-curl{position:absolute;bottom:0;right:0;width:0;height:0;border-style:solid;border-width:0 0 40px 40px;border-color:transparent transparent rgba(0,0,0,0.15) transparent;transition:border-width 0.3s;}
-  .book-project:hover .page-curl{border-width:0 0 60px 60px;}
+@keyframes slideIn{
+  from{opacity:0;transform:translateY(32px);}
+  to{opacity:1;transform:translateY(0);}
+}
 
-  .skills-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1.5rem;margin-top:3rem;}
-  .skill-card{border:1px solid rgba(201,168,76,0.15);padding:1.75rem 1.5rem;transition:all 0.3s;cursor:default;background:rgba(26,26,46,0.2);}
-  .skill-card:hover{border-color:var(--gold);background:rgba(201,168,76,0.05);transform:translateY(-4px);}
-  .skill-icon{font-size:1.8rem;margin-bottom:0.75rem;display:block;}
-  .skill-name{font-family:'Playfair Display',serif;font-size:1rem;color:var(--paper);margin-bottom:0.5rem;}
-  .skill-desc{font-size:0.78rem;color:rgba(245,240,232,0.5);line-height:1.5;}
+/* Particle dots */
+.particle{
+  position:absolute;border-radius:50%;
+  background:var(--gold);opacity:0.6;
+  animation:particleFly linear infinite;
+}
+@keyframes particleFly{
+  0%{transform:translateY(100vh) scale(0);opacity:0;}
+  10%{opacity:0.6;}
+  90%{opacity:0.3;}
+  100%{transform:translateY(-20px) scale(1);opacity:0;}
+}
 
-  .timeline{margin-top:3rem;position:relative;}
-  .timeline::before{content:'';position:absolute;left:20px;top:0;bottom:0;width:1px;background:linear-gradient(to bottom,var(--gold),rgba(201,168,76,0.1));}
-  .tl-item{display:grid;grid-template-columns:60px 1fr;gap:1.5rem;margin-bottom:3rem;opacity:0;transform:translateX(-20px);transition:opacity 0.6s,transform 0.6s;}
-  .tl-item.visible{opacity:1;transform:translateX(0);}
-  .tl-dot{width:40px;height:40px;border-radius:50%;background:var(--ink);border:2px solid var(--gold);display:flex;align-items:center;justify-content:center;font-size:0.65rem;color:var(--gold);font-weight:600;text-align:center;line-height:1.2;flex-shrink:0;}
-  .tl-content{border:1px solid rgba(201,168,76,0.15);padding:1.5rem;background:rgba(26,26,46,0.3);transition:border-color 0.3s;}
-  .tl-content:hover{border-color:rgba(201,168,76,0.4);}
-  .tl-org{font-family:'Playfair Display',serif;font-size:1.1rem;color:var(--paper);margin-bottom:0.25rem;}
-  .tl-role{font-size:0.75rem;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:0.75rem;}
-  .tl-date{font-size:0.7rem;color:rgba(245,240,232,0.4);margin-bottom:0.75rem;font-style:italic;}
-  .tl-desc{font-size:0.88rem;line-height:1.7;color:rgba(245,240,232,0.65);}
-  .tl-tags{display:flex;flex-wrap:wrap;gap:0.4rem;margin-top:1rem;}
-  .tl-tag{padding:0.2rem 0.6rem;font-size:0.65rem;border:1px solid rgba(201,168,76,0.2);color:rgba(201,168,76,0.7);letter-spacing:1px;text-transform:uppercase;}
+/* Animated scroll indicator */
+.scroll-cue{
+  position:absolute;bottom:2.5rem;left:50%;transform:translateX(-50%);
+  display:flex;flex-direction:column;align-items:center;gap:8px;
+  cursor:pointer;z-index:5;
+  animation:slideIn 1s ease 1.2s both;
+}
+.scroll-label{font-size:0.6rem;letter-spacing:4px;text-transform:uppercase;color:rgba(201,168,76,0.5);}
+.scroll-svg-wrap{position:relative;width:30px;height:56px;}
 
-  .ach-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.5rem;margin-top:3rem;}
-  .ach-card{border:1px solid rgba(201,168,76,0.2);padding:2rem;background:rgba(26,26,46,0.4);position:relative;overflow:hidden;}
-  .ach-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(to right,var(--gold),transparent);}
-  .ach-icon{font-size:1.5rem;margin-bottom:1rem;}
-  .ach-title{font-family:'Playfair Display',serif;font-size:1.05rem;color:var(--paper);margin-bottom:0.5rem;}
-  .ach-body{font-size:0.82rem;color:rgba(245,240,232,0.55);line-height:1.6;}
+/* ── SECTIONS ── */
+.section-wrap{max-width:1040px;margin:0 auto;padding:7rem 2rem;}
+.section-label{
+  font-size:0.65rem;letter-spacing:5px;text-transform:uppercase;
+  color:var(--gold);margin-bottom:0.6rem;opacity:0.8;
+}
+.section-heading{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(2rem,4.5vw,3rem);font-weight:900;
+  color:var(--paper);line-height:1.1;margin-bottom:1rem;
+  position:relative;display:inline-block;
+}
+.section-heading .stroke{
+  color:transparent;-webkit-text-stroke:1px rgba(201,168,76,0.5);
+}
 
-  #ai-bot{background:rgba(22,33,62,0.4);border:1px solid rgba(201,168,76,0.2);border-radius:4px;padding:2rem;margin-top:3rem;max-width:680px;margin-left:auto;margin-right:auto;}
-  .bot-header{display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem;padding-bottom:1rem;border-bottom:1px solid rgba(201,168,76,0.15);}
-  .bot-avatar{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--accent));display:flex;align-items:center;justify-content:center;font-size:1.1rem;color:var(--ink);font-family:'Playfair Display',serif;font-weight:700;}
-  .bot-name{font-family:'Playfair Display',serif;font-size:1rem;color:var(--paper);}
-  .bot-status{font-size:0.7rem;color:rgba(201,168,76,0.7);letter-spacing:1px;}
-  .chat-window{height:260px;overflow-y:auto;display:flex;flex-direction:column;gap:1rem;margin-bottom:1rem;padding-right:0.5rem;}
-  .chat-window::-webkit-scrollbar{width:3px;}
-  .chat-window::-webkit-scrollbar-thumb{background:rgba(201,168,76,0.3);}
-  .msg{max-width:80%;padding:0.75rem 1rem;font-size:0.85rem;line-height:1.6;border-radius:2px;animation:msgIn 0.3s ease;}
-  @keyframes msgIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
-  .msg.bot{background:rgba(22,33,62,0.8);border:1px solid rgba(201,168,76,0.15);color:rgba(245,240,232,0.85);align-self:flex-start;}
-  .msg.user{background:rgba(201,168,76,0.15);border:1px solid rgba(201,168,76,0.3);color:var(--paper);align-self:flex-end;}
-  .typing-indicator{display:none;padding:0.75rem 1rem;background:rgba(22,33,62,0.8);border:1px solid rgba(201,168,76,0.15);align-self:flex-start;max-width:80px;}
-  .typing-indicator span{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--gold);margin:0 2px;animation:typeDot 1.2s ease infinite;}
-  .typing-indicator span:nth-child(2){animation-delay:0.2s;}
-  .typing-indicator span:nth-child(3){animation-delay:0.4s;}
-  @keyframes typeDot{0%,100%{transform:translateY(0);opacity:0.4;}50%{transform:translateY(-5px);opacity:1;}}
-  .chat-input-row{display:flex;gap:0.75rem;}
-  .chat-input{flex:1;background:rgba(10,10,15,0.6);border:1px solid rgba(201,168,76,0.2);color:var(--paper);padding:0.7rem 1rem;font-size:0.85rem;font-family:'Inter',sans-serif;outline:none;transition:border-color 0.3s;}
-  .chat-input:focus{border-color:rgba(201,168,76,0.5);}
-  .chat-input::placeholder{color:rgba(245,240,232,0.3);}
-  .chat-send{padding:0.7rem 1.25rem;background:var(--gold);color:var(--ink);border:none;cursor:pointer;font-size:0.8rem;font-weight:600;letter-spacing:1px;transition:background 0.2s;}
-  .chat-send:hover{background:var(--gold2);}
-  .quick-chips{display:flex;flex-wrap:wrap;gap:0.5rem;margin-bottom:1rem;}
-  .chip{padding:0.35rem 0.85rem;border:1px solid rgba(201,168,76,0.25);color:rgba(201,168,76,0.8);font-size:0.72rem;cursor:pointer;transition:all 0.2s;background:transparent;}
-  .chip:hover{background:rgba(201,168,76,0.1);border-color:var(--gold);}
+/* ── ABOUT ── */
+.about-layout{display:grid;grid-template-columns:1fr 1.1fr;gap:5rem;margin-top:3.5rem;align-items:start;}
+.about-p{font-size:0.9rem;line-height:1.95;color:rgba(245,240,232,0.68);margin-bottom:1.2rem;}
+.about-stats{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;}
+.stat-box{
+  border:1px solid var(--glass-border);padding:1.6rem;
+  background:var(--glass);
+  position:relative;overflow:hidden;
+  transition:border-color 0.35s,transform 0.35s;
+  cursor:default;
+}
+.stat-box::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--gold),transparent);
+  transform:scaleX(0);transition:transform 0.4s;
+}
+.stat-box:hover{border-color:rgba(201,168,76,0.5);transform:translateY(-4px);}
+.stat-box:hover::before{transform:scaleX(1);}
+.stat-n{font-family:'Playfair Display',serif;font-size:2.4rem;font-weight:900;color:var(--gold);line-height:1;}
+.stat-l{font-size:0.68rem;letter-spacing:2px;text-transform:uppercase;color:rgba(245,240,232,0.4);margin-top:0.4rem;}
+.lang-row{display:flex;flex-wrap:wrap;gap:0.5rem;margin-top:1.8rem;}
+.lang-chip{
+  padding:0.28rem 0.8rem;
+  border:1px solid rgba(201,168,76,0.2);
+  font-size:0.7rem;letter-spacing:1px;color:rgba(245,240,232,0.55);
+}
 
-  /* CONTACT — card grid style */
-  .contact-cards{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-top:3rem;}
-  .contact-card{
-    border:1px solid rgba(201,168,76,0.18);
-    padding:2rem 1.75rem;
-    background:rgba(22,33,62,0.35);
-    position:relative;overflow:hidden;
-    transition:border-color 0.3s,transform 0.3s;
-  }
-  .contact-card:hover{border-color:rgba(201,168,76,0.5);transform:translateY(-4px);}
-  .contact-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,var(--gold),transparent);}
-  .cc-icon{width:42px;height:42px;border:1px solid rgba(201,168,76,0.3);display:flex;align-items:center;justify-content:center;margin-bottom:1.25rem;color:var(--gold);font-size:18px;}
-  .cc-title{font-family:'Playfair Display',serif;font-size:1.05rem;color:var(--paper);margin-bottom:0.4rem;}
-  .cc-sub{font-size:0.8rem;color:rgba(245,240,232,0.45);line-height:1.5;margin-bottom:1.25rem;}
-  .cc-btn{
-    display:inline-flex;align-items:center;gap:0.5rem;
-    padding:0.55rem 1.1rem;
-    border:1px solid rgba(201,168,76,0.35);
-    color:var(--gold);font-size:0.72rem;letter-spacing:1.5px;text-transform:uppercase;
-    text-decoration:none;background:transparent;cursor:pointer;
-    transition:all 0.25s;
-  }
-  .cc-btn:hover{background:var(--gold);color:var(--ink);}
+/* ── BOOK PROJECT ── */
+.book-3d-wrap{
+  margin-top:3rem;
+  perspective:1000px;
+  cursor:pointer;
+}
+.book-3d-card{
+  display:grid;grid-template-columns:260px 1fr;
+  border:1px solid var(--glass-border);
+  position:relative;overflow:visible;
+  transform:rotateX(2deg) rotateY(-4deg);
+  transform-style:preserve-3d;
+  transition:transform 0.6s cubic-bezier(0.16,1,0.3,1),box-shadow 0.6s;
+  box-shadow:-6px 12px 40px rgba(0,0,0,0.6);
+}
+.book-3d-card:hover{
+  transform:rotateX(0deg) rotateY(0deg) translateZ(8px);
+  box-shadow:0 24px 60px rgba(0,0,0,0.7);
+}
+.book-cover-panel{
+  background:linear-gradient(170deg,#1a0808 0%,#6b1212 35%,#0d1b2e 100%);
+  padding:2.5rem 1.8rem;display:flex;flex-direction:column;justify-content:space-between;
+  border-right:3px solid var(--gold);
+  position:relative;overflow:hidden;
+  transform:translateZ(6px);
+}
+.book-cover-panel::before{
+  content:'';position:absolute;inset:0;
+  background:repeating-linear-gradient(0deg,transparent,transparent 18px,rgba(201,168,76,0.025) 18px,rgba(201,168,76,0.025) 19px);
+}
+.bcov-title{font-family:'Playfair Display',serif;font-size:1.35rem;font-weight:900;color:var(--paper);line-height:1.25;position:relative;}
+.bcov-pub{font-size:0.65rem;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-top:0.8rem;position:relative;}
+.bcov-yr{font-family:'Playfair Display',serif;font-size:2.8rem;font-weight:900;color:rgba(201,168,76,0.12);line-height:1;position:relative;}
+.book-page-panel{
+  background:#f2ede3;padding:2.5rem;color:#1a1208;
+  position:relative;overflow:hidden;
+  transform:translateZ(3px);
+}
+.book-page-panel::before{content:'';position:absolute;left:0;top:0;bottom:0;width:18px;background:linear-gradient(90deg,rgba(0,0,0,0.1),transparent);}
+.book-page-panel::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(transparent,transparent 29px,rgba(0,0,0,0.055) 29px,rgba(0,0,0,0.055) 30px);pointer-events:none;}
+.bp-tag{display:inline-block;background:var(--accent);color:var(--paper);font-size:0.6rem;letter-spacing:2px;text-transform:uppercase;padding:0.25rem 0.7rem;margin-bottom:1rem;}
+.bp-text{font-size:0.88rem;line-height:1.85;color:#2a2010;position:relative;z-index:1;}
+.bp-roles{display:flex;flex-wrap:wrap;gap:0.45rem;margin-top:1.4rem;position:relative;z-index:1;}
+.bp-role{padding:0.28rem 0.75rem;background:rgba(0,0,0,0.07);font-size:0.65rem;letter-spacing:1px;text-transform:uppercase;color:var(--accent);border:1px solid rgba(139,26,26,0.18);}
+.page-curl-3d{
+  position:absolute;bottom:0;right:0;
+  width:50px;height:50px;
+  background:linear-gradient(225deg,#d4c9b3 45%,rgba(201,168,76,0.3) 50%,#f2ede3 55%);
+  clip-path:polygon(100% 0,100% 100%,0 100%);
+  transition:width 0.4s,height 0.4s;
+}
+.book-3d-card:hover .page-curl-3d{width:70px;height:70px;}
 
-  footer{border-top:1px solid rgba(201,168,76,0.15);padding:2rem;text-align:center;color:rgba(245,240,232,0.3);font-size:0.75rem;letter-spacing:2px;}
+/* ── SKILLS GRID ── */
+.skills-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:1.2rem;margin-top:3rem;}
+.skill-tile{
+  padding:1.75rem 1.5rem;
+  border:1px solid var(--glass-border);
+  background:var(--glass);
+  position:relative;overflow:hidden;
+  transition:all 0.4s cubic-bezier(0.16,1,0.3,1);
+}
+.skill-tile::after{
+  content:'';position:absolute;bottom:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--gold),transparent);
+  transform:scaleX(0);transition:transform 0.4s;
+}
+.skill-tile:hover{transform:translateY(-6px);border-color:rgba(201,168,76,0.4);background:rgba(201,168,76,0.04);}
+.skill-tile:hover::after{transform:scaleX(1);}
+.sk-num{font-family:'Playfair Display',serif;font-size:2rem;font-weight:900;color:rgba(201,168,76,0.15);line-height:1;margin-bottom:0.75rem;}
+.sk-name{font-family:'Playfair Display',serif;font-size:1rem;color:var(--paper);margin-bottom:0.4rem;}
+.sk-desc{font-size:0.75rem;color:rgba(245,240,232,0.45);line-height:1.55;}
 
-  .reveal{opacity:0;transform:translateY(30px);transition:opacity 0.7s ease,transform 0.7s ease;}
-  .reveal.visible{opacity:1;transform:translateY(0);}
+/* ── TIMELINE ── */
+.timeline-3d{margin-top:3.5rem;position:relative;padding-left:2.5rem;}
+.timeline-3d::before{
+  content:'';position:absolute;left:10px;top:0;bottom:0;width:1px;
+  background:linear-gradient(to bottom,var(--gold),rgba(201,168,76,0.08));
+}
+.tl-entry{
+  position:relative;margin-bottom:3rem;
+  opacity:0;transform:translateX(-24px) rotateY(-8deg);
+  transition:opacity 0.7s,transform 0.7s cubic-bezier(0.16,1,0.3,1);
+}
+.tl-entry.vis{opacity:1;transform:translateX(0) rotateY(0deg);}
+.tl-node{
+  position:absolute;left:-2.5rem;top:1.2rem;
+  width:14px;height:14px;border-radius:50%;
+  background:var(--ink);border:2px solid var(--gold);
+  box-shadow:0 0 0 4px rgba(201,168,76,0.08);
+  transition:box-shadow 0.3s;
+}
+.tl-entry:hover .tl-node{box-shadow:0 0 0 8px rgba(201,168,76,0.12),0 0 16px rgba(201,168,76,0.3);}
+.tl-card{
+  border:1px solid var(--glass-border);padding:1.6rem;
+  background:rgba(15,15,30,0.5);
+  transition:border-color 0.3s,transform 0.35s;
+}
+.tl-card:hover{border-color:rgba(201,168,76,0.35);transform:translateX(4px);}
+.tl-org{font-family:'Playfair Display',serif;font-size:1.05rem;color:var(--paper);margin-bottom:0.2rem;}
+.tl-role{font-size:0.7rem;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:0.5rem;}
+.tl-date{font-size:0.68rem;color:rgba(245,240,232,0.35);font-style:italic;margin-bottom:0.75rem;}
+.tl-desc{font-size:0.85rem;line-height:1.75;color:rgba(245,240,232,0.6);}
+.tl-tags{display:flex;flex-wrap:wrap;gap:0.35rem;margin-top:0.9rem;}
+.tl-tag{padding:0.18rem 0.55rem;font-size:0.62rem;border:1px solid rgba(201,168,76,0.18);color:rgba(201,168,76,0.65);letter-spacing:1px;text-transform:uppercase;}
 
-  @media(max-width:640px){
-    .about-grid,.contact-cards{grid-template-columns:1fr;}
-    .book-project{grid-template-columns:1fr;}
-    .book-spine-visual{border-right:none;border-bottom:3px solid var(--gold);}
-    nav{padding:0 1.25rem;}
-    .nav-links{gap:1.25rem;}
-  }
+/* ── PAGE TURNING ACHIEVEMENTS ── */
+.book-achieve{
+  margin-top:3rem;
+  perspective:1200px;
+  position:relative;
+}
+.achieve-book{
+  display:flex;align-items:stretch;
+  border:1px solid var(--glass-border);
+  background:rgba(15,15,30,0.6);
+  position:relative;overflow:hidden;
+  min-height:260px;
+}
+.achieve-tabs{
+  display:flex;flex-direction:column;
+  border-right:1px solid var(--glass-border);
+  min-width:170px;
+}
+.ach-tab{
+  padding:1.2rem 1.4rem;cursor:pointer;
+  border-bottom:1px solid rgba(201,168,76,0.08);
+  transition:background 0.3s;
+  position:relative;
+}
+.ach-tab.active{background:rgba(201,168,76,0.08);}
+.ach-tab.active::after{content:'';position:absolute;right:0;top:0;bottom:0;width:2px;background:var(--gold);}
+.ach-tab-num{font-family:'Playfair Display',serif;font-size:0.7rem;color:rgba(201,168,76,0.4);margin-bottom:0.2rem;}
+.ach-tab-title{font-size:0.78rem;color:rgba(245,240,232,0.65);line-height:1.3;}
+.ach-tab.active .ach-tab-title{color:var(--paper);}
+.achieve-pages{flex:1;position:relative;overflow:hidden;}
+.ach-page{
+  position:absolute;inset:0;padding:2.5rem;
+  opacity:0;
+  transform:rotateY(-20deg) translateX(30px);
+  transform-origin:left center;
+  transition:all 0.5s cubic-bezier(0.16,1,0.3,1);
+  pointer-events:none;
+  background:#f2ede3;
+}
+.ach-page.active{
+  opacity:1;transform:rotateY(0deg) translateX(0);pointer-events:all;
+}
+.ach-page.exit{
+  opacity:0;transform:rotateY(20deg) translateX(-30px);
+  transition:all 0.4s ease-in;
+}
+.ach-page::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(transparent,transparent 28px,rgba(0,0,0,0.05) 28px,rgba(0,0,0,0.05) 29px);pointer-events:none;}
+.ap-num{font-family:'Playfair Display',serif;font-size:3.5rem;font-weight:900;color:rgba(0,0,0,0.07);line-height:1;position:relative;z-index:1;}
+.ap-title{font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:700;color:#1a1208;margin-top:-0.5rem;position:relative;z-index:1;}
+.ap-body{font-size:0.85rem;line-height:1.8;color:#4a3e28;margin-top:0.75rem;position:relative;z-index:1;}
+
+/* ── AI BOT ── */
+.ai-shell{
+  max-width:700px;margin:3rem auto 0;
+  border:1px solid var(--glass-border);
+  background:rgba(10,10,20,0.7);
+  backdrop-filter:blur(12px);
+  position:relative;overflow:hidden;
+}
+.ai-shell::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--gold),transparent);
+}
+.ai-header{
+  display:flex;align-items:center;gap:1rem;
+  padding:1.2rem 1.5rem;
+  border-bottom:1px solid rgba(201,168,76,0.1);
+}
+.ai-avatar{
+  width:40px;height:40px;border-radius:50%;
+  background:linear-gradient(135deg,var(--accent),#2a1a5e);
+  border:1.5px solid var(--gold);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Playfair Display',serif;font-size:1rem;font-weight:700;color:var(--gold);
+}
+.ai-name{font-family:'Playfair Display',serif;font-size:0.95rem;color:var(--paper);}
+.ai-stat{font-size:0.65rem;color:rgba(201,168,76,0.6);letter-spacing:1px;}
+.ai-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#4ade80;margin-right:4px;animation:blink 2s ease infinite;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:0.4;}}
+.chat-win{height:250px;overflow-y:auto;padding:1.2rem 1.5rem;display:flex;flex-direction:column;gap:0.9rem;}
+.chat-win::-webkit-scrollbar{width:3px;}
+.chat-win::-webkit-scrollbar-thumb{background:rgba(201,168,76,0.25);}
+.chat-msg{
+  max-width:82%;padding:0.7rem 1rem;font-size:0.82rem;line-height:1.65;
+  animation:msgSlide 0.35s cubic-bezier(0.16,1,0.3,1);
+}
+@keyframes msgSlide{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+.chat-msg.bot{
+  background:rgba(22,22,45,0.9);border:1px solid rgba(201,168,76,0.12);
+  color:rgba(245,240,232,0.82);align-self:flex-start;
+}
+.chat-msg.me{
+  background:rgba(201,168,76,0.13);border:1px solid rgba(201,168,76,0.28);
+  color:var(--paper);align-self:flex-end;
+}
+.typing-ind{
+  display:none;padding:0.7rem 1rem;
+  background:rgba(22,22,45,0.9);border:1px solid rgba(201,168,76,0.12);
+  align-self:flex-start;width:70px;
+}
+.typing-ind span{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--gold);margin:0 2px;animation:td 1.2s ease infinite;}
+.typing-ind span:nth-child(2){animation-delay:0.2s;}
+.typing-ind span:nth-child(3){animation-delay:0.4s;}
+@keyframes td{0%,100%{transform:translateY(0);opacity:0.3;}50%{transform:translateY(-5px);opacity:1;}}
+.chips{display:flex;flex-wrap:wrap;gap:0.45rem;padding:0.8rem 1.5rem;border-top:1px solid rgba(201,168,76,0.08);}
+.chip{
+  padding:0.3rem 0.8rem;border:1px solid rgba(201,168,76,0.22);
+  color:rgba(201,168,76,0.75);font-size:0.68rem;background:transparent;
+  cursor:pointer;letter-spacing:0.5px;transition:all 0.25s;
+}
+.chip:hover{background:rgba(201,168,76,0.1);border-color:var(--gold);}
+.chat-row{display:flex;gap:0.6rem;padding:1rem 1.5rem;border-top:1px solid rgba(201,168,76,0.08);}
+.chat-inp{
+  flex:1;background:rgba(6,6,14,0.6);border:1px solid rgba(201,168,76,0.18);
+  color:var(--paper);padding:0.65rem 1rem;font-size:0.82rem;
+  font-family:'Inter',sans-serif;outline:none;transition:border-color 0.3s;
+}
+.chat-inp:focus{border-color:rgba(201,168,76,0.5);}
+.chat-inp::placeholder{color:rgba(245,240,232,0.25);}
+.chat-send{
+  padding:0.65rem 1.2rem;background:var(--gold);color:var(--ink);
+  border:none;cursor:pointer;font-size:0.75rem;font-weight:600;letter-spacing:1px;
+  transition:background 0.2s;clip-path:polygon(6px 0%,100% 0%,calc(100% - 6px) 100%,0% 100%);
+}
+.chat-send:hover{background:var(--gold2);}
+
+/* ── CONTACT CARDS ── */
+.contact-grid-3d{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:1.2rem;margin-top:3rem;
+  perspective:800px;
+}
+.cc-card{
+  border:1px solid var(--glass-border);padding:2rem 1.5rem;
+  background:var(--glass);
+  position:relative;overflow:hidden;
+  transform:rotateX(2deg);
+  transition:transform 0.4s cubic-bezier(0.16,1,0.3,1),border-color 0.3s,background 0.3s;
+}
+.cc-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);opacity:0;transition:opacity 0.3s;}
+.cc-card:hover{transform:rotateX(0deg) translateY(-6px);border-color:rgba(201,168,76,0.4);background:rgba(201,168,76,0.04);}
+.cc-card:hover::before{opacity:1;}
+.cc-ico{
+  width:40px;height:40px;border:1px solid rgba(201,168,76,0.3);
+  display:flex;align-items:center;justify-content:center;
+  color:var(--gold);font-size:18px;margin-bottom:1.2rem;
+}
+.cc-title{font-family:'Playfair Display',serif;font-size:1rem;color:var(--paper);margin-bottom:0.4rem;}
+.cc-sub{font-size:0.75rem;color:rgba(245,240,232,0.4);line-height:1.5;margin-bottom:1.2rem;}
+.cc-link{
+  display:inline-flex;align-items:center;gap:0.4rem;
+  padding:0.5rem 1rem;border:1px solid rgba(201,168,76,0.3);
+  color:var(--gold);font-size:0.68rem;letter-spacing:1.5px;text-transform:uppercase;
+  text-decoration:none;background:transparent;cursor:pointer;transition:all 0.25s;
+}
+.cc-link:hover{background:var(--gold);color:var(--ink);}
+
+/* ── DIVIDER ── */
+.div-line{
+  width:100%;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(201,168,76,0.25),transparent);
+  margin:0;
+}
+
+/* ── FOOTER ── */
+footer{
+  padding:2.5rem;text-align:center;
+  border-top:1px solid rgba(201,168,76,0.1);
+  color:rgba(245,240,232,0.25);font-size:0.7rem;letter-spacing:2px;
+}
+footer .fl{font-family:'Playfair Display',serif;font-size:0.95rem;color:rgba(201,168,76,0.35);margin-bottom:0.4rem;}
+
+/* REVEAL */
+.rev{opacity:0;transform:translateY(28px);transition:opacity 0.8s cubic-bezier(0.16,1,0.3,1),transform 0.8s cubic-bezier(0.16,1,0.3,1);}
+.rev.vis{opacity:1;transform:translateY(0);}
+.rev-l{opacity:0;transform:translateX(-28px);transition:opacity 0.8s cubic-bezier(0.16,1,0.3,1),transform 0.8s cubic-bezier(0.16,1,0.3,1);}
+.rev-l.vis{opacity:1;transform:translateX(0);}
+
+@media(max-width:640px){
+  .about-layout,.book-3d-card,.achieve-book{grid-template-columns:1fr;flex-direction:column;}
+  .book-cover-panel{border-right:none;border-bottom:3px solid var(--gold);}
+  .book-3d-hero{display:none;}
+  .hero-content{left:0;}
+  nav{padding:0 1.2rem;}
+  .nav-links{gap:1.2rem;}
+}
 </style>
 
-<h2 class="sr-only">Ariyanka Saranya Murugan — Book Design Project Manager Portfolio</h2>
+<h2 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);">Ariyanka Saranya Murugan — Book Design Project Manager Portfolio</h2>
 
+<!-- LOADER -->
+<div id="loader">
+  <div class="loader-book">
+    <div class="b3d-pages"></div>
+    <div class="loader-cover"></div>
+  </div>
+  <p class="loader-pct" id="ldr-txt">Opening the book...</p>
+</div>
+
+<!-- NAV -->
 <nav>
   <div class="nav-logo">A · S · M</div>
   <ul class="nav-links">
@@ -195,283 +594,288 @@
   </ul>
 </nav>
 
+<!-- HERO -->
 <div id="hero">
-  <div class="hero-bg">
-    <div class="page-float"></div>
-    <div class="page-float"></div>
-    <div class="page-float"></div>
-    <div class="page-float"></div>
-    <div class="page-float"></div>
-    <div class="spine-line"></div>
-  </div>
-  <div class="hero-content">
-    <p class="hero-eyebrow">Editorial Project Manager · Book Designer</p>
-    <div class="hero-photo-wrapper">
-      <div class="hero-photo-inner">A</div>
-    </div>
-    <h1 class="hero-name">Ariyanka<br><span>Saranya Murugan</span></h1>
-    <p class="hero-tagline">"Every book is a world. I manage the universe behind it."</p>
-    <button class="hero-cta" onclick="document.getElementById('projects').scrollIntoView({behavior:'smooth'})">
-      View My Work
-    </button>
+  <div class="hero-bg-canvas">
+    <div class="hero-grid"></div>
+    <div class="hero-glow"></div>
   </div>
 
-  <div class="scroll-arrow" onclick="document.getElementById('about').scrollIntoView({behavior:'smooth'})">
-    <span class="scroll-word">scroll</span>
-    <svg width="28" height="52" viewBox="0 0 28 52" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <rect x="1" y="1" width="26" height="38" rx="13" stroke="rgba(201,168,76,0.45)" stroke-width="1.2"/>
-      <circle cx="14" cy="12" r="3.5" fill="rgba(201,168,76,0.7)">
-        <animate attributeName="cy" values="10;22;10" dur="2s" repeatCount="indefinite"/>
-        <animate attributeName="opacity" values="1;0.2;1" dur="2s" repeatCount="indefinite"/>
-      </circle>
-      <g transform="translate(14,46)">
-        <path d="M-6,-6 L0,0 L6,-6" stroke="rgba(201,168,76,0.5)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" fill="none">
-          <animate attributeName="opacity" values="0.3;1;0.3" dur="2s" begin="0s" repeatCount="indefinite"/>
+  <!-- 3D Floating Book -->
+  <div class="book-3d-hero" style="transform-style:preserve-3d;">
+    <div class="b3d-spine"></div>
+    <div class="b3d-pages"></div>
+    <div class="b3d-cover">
+      <div class="b3d-cover-text">
+        Decoding B2B Marketing
+        <div class="b3d-cover-sub">Zebralearn · 2024</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-content">
+    <p class="hero-eyebrow">Editorial Project Manager</p>
+    <div class="hero-photo-wrap">
+      <div class="hero-photo-ring"></div>
+      <div class="hero-photo-inner">A</div>
+    </div>
+    <h1 class="hero-name">Ariyanka<br><span class="accent">Saranya</span> Murugan</h1>
+    <p class="hero-tagline">"Every book is a world. I manage the universe behind it."</p>
+    <div class="hero-btns">
+      <button class="btn-primary" onclick="document.getElementById('projects').scrollIntoView({behavior:'smooth'})">View My Work</button>
+      <button class="btn-ghost" onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">Get In Touch</button>
+    </div>
+  </div>
+
+  <!-- SVG Scroll Indicator -->
+  <div class="scroll-cue" onclick="document.getElementById('about').scrollIntoView({behavior:'smooth'})">
+    <span class="scroll-label">scroll</span>
+    <div class="scroll-svg-wrap">
+      <svg width="30" height="56" viewBox="0 0 30 56" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="1" y="1" width="28" height="40" rx="14" stroke="rgba(201,168,76,0.4)" stroke-width="1"/>
+        <circle cx="15" cy="12" r="4" fill="rgba(201,168,76,0.8)">
+          <animate attributeName="cy" values="10;26;10" dur="2.2s" repeatCount="indefinite" calcMode="spline" keySplines="0.4 0 0.2 1;0.4 0 0.2 1"/>
+          <animate attributeName="opacity" values="1;0;1" dur="2.2s" repeatCount="indefinite"/>
+        </circle>
+        <path d="M8 47 L15 54 L22 47" stroke="rgba(201,168,76,0.6)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" fill="none">
+          <animate attributeName="opacity" values="0.2;1;0.2" dur="1.8s" repeatCount="indefinite"/>
         </path>
-        <path d="M-6,-2 L0,4 L6,-2" stroke="rgba(201,168,76,0.35)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" fill="none">
-          <animate attributeName="opacity" values="0.1;0.6;0.1" dur="2s" begin="0.3s" repeatCount="indefinite"/>
+        <path d="M11 43 L15 47 L19 43" stroke="rgba(201,168,76,0.35)" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" fill="none">
+          <animate attributeName="opacity" values="0.1;0.6;0.1" dur="1.8s" begin="0.3s" repeatCount="indefinite"/>
         </path>
-      </g>
-    </svg>
+      </svg>
+    </div>
   </div>
 </div>
 
-<section id="about" style="max-width:1000px;margin:0 auto;padding:6rem 2rem;">
-  <div class="reveal">
-    <p class="section-label">Chapter 01</p>
-    <h2 class="section-title">About Me</h2>
-  </div>
-  <div class="about-grid reveal">
-    <div class="about-text">
-      <p>I am an Editorial Project Manager with a passion for transforming complex ideas into beautifully crafted books. With a B.Ed from the University of Mumbai and a BSc in Mathematics, I bring both academic depth and creative precision to every project.</p>
-      <p>From curriculum development at Birla Open Minds to managing the end-to-end production of business books at Zebralearn, I have overseen every stage of the publishing pipeline — from concept to final print.</p>
-      <p>My work lives at the intersection of education, design, and strategy. I believe every page is a promise, and I make sure that promise is kept.</p>
-      <div class="lang-pills">
-        <span class="lang-pill">English</span>
-        <span class="lang-pill">Hindi</span>
-        <span class="lang-pill">Tamil</span>
-        <span class="lang-pill">Marathi</span>
+<!-- ABOUT -->
+<div class="div-line"></div>
+<div class="section-wrap" id="about">
+  <div class="rev"><p class="section-label">Chapter 01</p><h2 class="section-heading">About <span class="stroke">Me</span></h2></div>
+  <div class="about-layout">
+    <div class="rev-l" style="transition-delay:0.1s">
+      <p class="about-p">I am an Editorial Project Manager with a passion for transforming complex ideas into beautifully crafted books. With a B.Ed from the University of Mumbai and a BSc in Mathematics, I bring both academic depth and creative precision to every project.</p>
+      <p class="about-p">From curriculum development at Birla Open Minds to managing end-to-end production of business books at Zebralearn, I have overseen every stage of the publishing pipeline — from concept to final print.</p>
+      <p class="about-p">My work lives at the intersection of education, design, and strategy. Every page is a promise, and I make sure it is kept.</p>
+      <div class="lang-row">
+        <span class="lang-chip">English</span><span class="lang-chip">Hindi</span><span class="lang-chip">Tamil</span><span class="lang-chip">Marathi</span>
       </div>
     </div>
-    <div class="about-stats">
-      <div class="stat-card"><div class="stat-num">5+</div><div class="stat-label">Years Teaching</div></div>
-      <div class="stat-card"><div class="stat-num">4</div><div class="stat-label">Degrees & Certs</div></div>
-      <div class="stat-card"><div class="stat-num">B2B</div><div class="stat-label">Book Published</div></div>
-      <div class="stat-card"><div class="stat-num">∞</div><div class="stat-label">Pages Overseen</div></div>
+    <div class="rev" style="transition-delay:0.2s">
+      <div class="about-stats">
+        <div class="stat-box"><div class="stat-n">5+</div><div class="stat-l">Years Teaching</div></div>
+        <div class="stat-box"><div class="stat-n">4</div><div class="stat-l">Qualifications</div></div>
+        <div class="stat-box"><div class="stat-n">B2B</div><div class="stat-l">Book Published</div></div>
+        <div class="stat-box"><div class="stat-n">∞</div><div class="stat-l">Pages Overseen</div></div>
+      </div>
     </div>
   </div>
-  <div class="section-divider"></div>
-</section>
+</div>
 
-<section id="projects" style="max-width:1000px;margin:0 auto;padding:4rem 2rem;">
-  <div class="reveal">
-    <p class="section-label">Chapter 02</p>
-    <h2 class="section-title">Featured Project</h2>
+<!-- PROJECTS -->
+<div class="div-line"></div>
+<div class="section-wrap" id="projects">
+  <div class="rev"><p class="section-label">Chapter 02</p><h2 class="section-heading">Featured <span class="stroke">Project</span></h2></div>
+  <div class="book-3d-wrap rev" style="transition-delay:0.15s">
+    <div class="book-3d-card">
+      <div class="book-cover-panel">
+        <div>
+          <div class="bcov-title">Decoding B2B Marketing</div>
+          <div class="bcov-pub">Zebralearn</div>
+        </div>
+        <div class="bcov-yr">2024</div>
+      </div>
+      <div class="book-page-panel">
+        <span class="bp-tag">Business Book</span>
+        <p class="bp-text">A comprehensive business book demystifying B2B marketing for modern enterprises. As Editorial Project Manager, I shepherded this title from initial manuscript through final production — orchestrating multiple stakeholders, timelines, and creative teams.</p>
+        <p class="bp-text" style="margin-top:0.9rem;">Every chapter review, every revision cycle, every vendor coordination — managed with precision. The result: a book readers and publishers are proud of.</p>
+        <div class="bp-roles">
+          <span class="bp-role">End-to-end Review</span>
+          <span class="bp-role">Timeline Planning</span>
+          <span class="bp-role">Resource Optimisation</span>
+          <span class="bp-role">Stakeholder Management</span>
+          <span class="bp-role">Quality Control</span>
+        </div>
+        <div class="page-curl-3d"></div>
+      </div>
+    </div>
   </div>
-  <div class="book-project reveal">
-    <div class="book-spine-visual">
+
+  <div class="skills-grid">
+    <div class="skill-tile rev" style="transition-delay:0.1s"><div class="sk-num">01</div><div class="sk-name">Project Management</div><div class="sk-desc">End-to-end editorial pipeline from concept to print.</div></div>
+    <div class="skill-tile rev" style="transition-delay:0.18s"><div class="sk-num">02</div><div class="sk-name">Curriculum Design</div><div class="sk-desc">Academic textbooks, lesson plans, assessments.</div></div>
+    <div class="skill-tile rev" style="transition-delay:0.26s"><div class="sk-num">03</div><div class="sk-name">Content Strategy</div><div class="sk-desc">Writing, reviewing and quality-checking for media and AI tools.</div></div>
+    <div class="skill-tile rev" style="transition-delay:0.34s"><div class="sk-num">04</div><div class="sk-name">Vendor Coordination</div><div class="sk-desc">Managing freelancers, printers, suppliers and partners.</div></div>
+  </div>
+</div>
+
+<!-- EXPERIENCE -->
+<div class="div-line"></div>
+<div class="section-wrap" id="experience">
+  <div class="rev"><p class="section-label">Chapter 03</p><h2 class="section-heading">Experience</h2></div>
+  <div class="timeline-3d">
+    <div class="tl-entry"><div class="tl-node"></div><div class="tl-card"><div class="tl-org">V2Solutions</div><div class="tl-role">Content Writer — Consultant</div><div class="tl-date">Nov 2024 · 3 months</div><p class="tl-desc">Writing content for AI training tools, Adobe stock video descriptions, client co-ordination, presentation and quality review cycles.</p><div class="tl-tags"><span class="tl-tag">AI Content</span><span class="tl-tag">Quality Review</span><span class="tl-tag">Client Coordination</span></div></div></div>
+    <div class="tl-entry"><div class="tl-node"></div><div class="tl-card"><div class="tl-org">Birla Open Minds</div><div class="tl-role">Curriculum Developer — Mathematics</div><div class="tl-date">May 2023</div><p class="tl-desc">Creating academic math textbooks and teacher curriculum guides. Developing assessments, scholarship papers, academic video content and coordinating with vendors.</p><div class="tl-tags"><span class="tl-tag">Textbook Design</span><span class="tl-tag">Lesson Plans</span><span class="tl-tag">Video Creation</span></div></div></div>
+    <div class="tl-entry"><div class="tl-node"></div><div class="tl-card"><div class="tl-org">Birla Open Minds (Brainiacs)</div><div class="tl-role">Academic Support Executive</div><div class="tl-date">Nov 2022</div><p class="tl-desc">Coordinating with parents, students and teachers. Maintaining databases, scheduling timetables, scriptwriting, lecturer reviews and video content creation.</p><div class="tl-tags"><span class="tl-tag">Academic Ops</span><span class="tl-tag">Scriptwriting</span><span class="tl-tag">Timetabling</span></div></div></div>
+    <div class="tl-entry"><div class="tl-node"></div><div class="tl-card"><div class="tl-org">ITM Institute</div><div class="tl-role">Academic Co-ordinator (ERP)</div><div class="tl-date">Apr 2022</div><p class="tl-desc">Managing academics and examinations across 2 ITM branches. Database maintenance, ERP training for faculty, attendance monitoring and marksheet publishing.</p><div class="tl-tags"><span class="tl-tag">ERP Systems</span><span class="tl-tag">Academic Admin</span><span class="tl-tag">Pat on the Back Award</span></div></div></div>
+    <div class="tl-entry"><div class="tl-node"></div><div class="tl-card"><div class="tl-org">Bombay Assemblies of God Day School</div><div class="tl-role">Maths &amp; Science Teacher</div><div class="tl-date">Sep 2021</div><p class="tl-desc">Substitute Maths and Science Teacher, bringing subject expertise and classroom management to the role.</p><div class="tl-tags"><span class="tl-tag">Mathematics</span><span class="tl-tag">Science</span></div></div></div>
+    <div class="tl-entry"><div class="tl-node"></div><div class="tl-card"><div class="tl-org">Roshini Classes</div><div class="tl-role">Teacher &amp; Founder</div><div class="tl-date">2017 — 5 years</div><p class="tl-desc">Founded and ran own tuition classes, teaching students from 1st to 12th standard for 5 years. Built curriculum, managed operations and grew student base independently.</p><div class="tl-tags"><span class="tl-tag">Entrepreneurship</span><span class="tl-tag">Curriculum</span><span class="tl-tag">Maths 1–12</span></div></div></div>
+  </div>
+</div>
+
+<!-- ACHIEVEMENTS — page-turn book -->
+<div class="div-line"></div>
+<div class="section-wrap" id="achievements">
+  <div class="rev"><p class="section-label">Chapter 04</p><h2 class="section-heading">Achievements</h2></div>
+  <div class="book-achieve rev" style="transition-delay:0.15s">
+    <div class="achieve-book">
+      <div class="achieve-tabs" id="ach-tabs">
+        <div class="ach-tab active" data-idx="0"><div class="ach-tab-num">01</div><div class="ach-tab-title">Pat on the Back Award</div></div>
+        <div class="ach-tab" data-idx="1"><div class="ach-tab-num">02</div><div class="ach-tab-title">Published Book</div></div>
+        <div class="ach-tab" data-idx="2"><div class="ach-tab-num">03</div><div class="ach-tab-title">B.Ed Grade A</div></div>
+        <div class="ach-tab" data-idx="3"><div class="ach-tab-num">04</div><div class="ach-tab-title">5-Year Enterprise</div></div>
+      </div>
+      <div class="achieve-pages" id="ach-pages">
+        <div class="ach-page active"><div class="ap-num">01</div><div class="ap-title">Pat on the Back Award</div><p class="ap-body">Recognised by ITM Institute for exceptional performance in managing academics and examination operations across two branches of ITM — awarded for outstanding dedication and results.</p></div>
+        <div class="ach-page"><div class="ap-num">02</div><div class="ap-title">Published Book Project</div><p class="ap-body">End-to-end project management of "Decoding B2B Marketing" — a business book published by Zebralearn. Handled manuscript review, resource optimisation, timeline and full execution to final print.</p></div>
+        <div class="ach-page"><div class="ap-num">03</div><div class="ap-title">B.Ed — Grade A</div><p class="ap-body">Completed Bachelor of Education with an A grade at SNGC, University of Mumbai (2022) — demonstrating academic excellence and a deep commitment to the field of education.</p></div>
+        <div class="ach-page"><div class="ap-num">04</div><div class="ap-title">5-Year Teaching Enterprise</div><p class="ap-body">Founded and ran Roshini Classes independently for 5 years, teaching students across grades 1–12 with a self-built curriculum. Grew student base through quality teaching alone.</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- AI BOT -->
+<div class="div-line"></div>
+<div class="section-wrap" id="ask-me">
+  <div class="rev"><p class="section-label">Chapter 05</p><h2 class="section-heading">Ask <span class="stroke">Ariyanka</span></h2></div>
+  <p style="color:rgba(245,240,232,0.45);font-size:0.85rem;margin-top:1rem;">Have a question? I am right here — ask me anything about my work or background.</p>
+  <div class="ai-shell rev" style="transition-delay:0.15s">
+    <div class="ai-header">
+      <div class="ai-avatar">A</div>
       <div>
-        <div class="book-spine-title">Decoding B2B Marketing</div>
-        <div class="book-spine-pub">Zebralearn</div>
-      </div>
-      <div class="book-spine-year">2024</div>
-    </div>
-    <div class="book-pages">
-      <span class="book-type-tag">Business Book</span>
-      <p class="book-desc">A comprehensive business book demystifying B2B marketing strategies for modern enterprises. As Editorial Project Manager, I shepherded this title from initial manuscript through final production — orchestrating multiple stakeholders, timelines, and creative teams to deliver a polished final product.</p>
-      <p class="book-desc" style="margin-top:1rem;">Every chapter review, every revision cycle, every vendor coordination — managed with precision. The result: a book that readers and publishers are proud of.</p>
-      <div class="book-roles">
-        <span class="book-role-tag">End-to-end Review</span>
-        <span class="book-role-tag">Timeline Planning</span>
-        <span class="book-role-tag">Resource Optimisation</span>
-        <span class="book-role-tag">Stakeholder Management</span>
-        <span class="book-role-tag">Quality Control</span>
-      </div>
-      <div class="page-curl"></div>
-    </div>
-  </div>
-  <div class="skills-grid reveal" style="margin-top:3rem;">
-    <div class="skill-card"><span class="skill-icon">&#128203;</span><div class="skill-name">Project Management</div><div class="skill-desc">End-to-end editorial pipeline from concept to print.</div></div>
-    <div class="skill-card"><span class="skill-icon">&#128218;</span><div class="skill-name">Curriculum Design</div><div class="skill-desc">Academic textbooks, lesson plans, assessment creation.</div></div>
-    <div class="skill-card"><span class="skill-icon">&#9997;&#65039;</span><div class="skill-name">Content Strategy</div><div class="skill-desc">Writing, reviewing and quality-checking for AI tools and media.</div></div>
-    <div class="skill-card"><span class="skill-icon">&#129309;</span><div class="skill-name">Vendor Coordination</div><div class="skill-desc">Managing freelancers, printers, suppliers and partners.</div></div>
-  </div>
-  <div class="section-divider"></div>
-</section>
-
-<section id="experience" style="max-width:1000px;margin:0 auto;padding:4rem 2rem;">
-  <div class="reveal"><p class="section-label">Chapter 03</p><h2 class="section-title">Experience</h2></div>
-  <div class="timeline">
-    <div class="tl-item"><div class="tl-dot">2024</div><div class="tl-content"><div class="tl-org">V2Solutions</div><div class="tl-role">Content Writer — Consultant</div><div class="tl-date">Nov 2024 · 3 months</div><p class="tl-desc">Writing content for AI training tools, Adobe stock video descriptions, client co-ordination, presentation and quality review cycles.</p><div class="tl-tags"><span class="tl-tag">AI Content</span><span class="tl-tag">Quality Review</span><span class="tl-tag">Client Coordination</span></div></div></div>
-    <div class="tl-item"><div class="tl-dot">2023</div><div class="tl-content"><div class="tl-org">Birla Open Minds</div><div class="tl-role">Curriculum Developer — Mathematics</div><div class="tl-date">May 2023</div><p class="tl-desc">Creating academic math textbooks and teacher curriculum guides. Developing assessments, scholarship papers, academic video content, and coordinating with vendors.</p><div class="tl-tags"><span class="tl-tag">Textbook Design</span><span class="tl-tag">Lesson Plans</span><span class="tl-tag">Video Creation</span></div></div></div>
-    <div class="tl-item"><div class="tl-dot">2022</div><div class="tl-content"><div class="tl-org">Birla Open Minds (Brainiacs)</div><div class="tl-role">Academic Support Executive</div><div class="tl-date">Nov 2022</div><p class="tl-desc">Coordinating with parents, students, and teachers. Maintaining databases, scheduling timetables, scriptwriting, lecturers reviews and video content creation.</p><div class="tl-tags"><span class="tl-tag">Academic Ops</span><span class="tl-tag">Scriptwriting</span><span class="tl-tag">Timetabling</span></div></div></div>
-    <div class="tl-item"><div class="tl-dot">2022</div><div class="tl-content"><div class="tl-org">ITM Institute</div><div class="tl-role">Academic Co-ordinator (ERP)</div><div class="tl-date">Apr 2022</div><p class="tl-desc">Managing academics and examinations across 2 ITM branches. Database maintenance, ERP training for faculty, attendance monitoring, invoice raising and marksheet publishing.</p><div class="tl-tags"><span class="tl-tag">ERP Systems</span><span class="tl-tag">Academic Admin</span><span class="tl-tag">Pat on the Back Award</span></div></div></div>
-    <div class="tl-item"><div class="tl-dot">2021</div><div class="tl-content"><div class="tl-org">Bombay Assemblies of God Day School</div><div class="tl-role">Maths &amp; Science Teacher</div><div class="tl-date">Sep 2021</div><p class="tl-desc">Substitute Maths and Science Teacher, bringing subject expertise and classroom management to the role.</p><div class="tl-tags"><span class="tl-tag">Mathematics</span><span class="tl-tag">Science</span><span class="tl-tag">Teaching</span></div></div></div>
-    <div class="tl-item"><div class="tl-dot">2017</div><div class="tl-content"><div class="tl-org">Roshini Classes</div><div class="tl-role">Teacher &amp; Founder</div><div class="tl-date">2017 — 5 years</div><p class="tl-desc">Founded and ran own tuition classes, teaching students from 1st to 12th standard for 5 years. Built curriculum, managed operations and grew student base independently.</p><div class="tl-tags"><span class="tl-tag">Entrepreneurship</span><span class="tl-tag">Curriculum</span><span class="tl-tag">Maths 1–12</span></div></div></div>
-  </div>
-  <div class="section-divider"></div>
-</section>
-
-<section id="achievements" style="max-width:1000px;margin:0 auto;padding:4rem 2rem;">
-  <div class="reveal"><p class="section-label">Chapter 04</p><h2 class="section-title">Achievements</h2></div>
-  <div class="ach-grid reveal">
-    <div class="ach-card"><div class="ach-icon" style="color:var(--gold);font-size:1.3rem;font-family:'Playfair Display',serif;">01</div><div class="ach-title">Pat on the Back Award</div><p class="ach-body">Recognised by ITM Institute for exceptional performance managing academics and examination operations across two branches.</p></div>
-    <div class="ach-card"><div class="ach-icon" style="color:var(--gold);font-size:1.3rem;font-family:'Playfair Display',serif;">02</div><div class="ach-title">Published Book Project</div><p class="ach-body">End-to-end management of "Decoding B2B Marketing" at Zebralearn — from manuscript review through final production.</p></div>
-    <div class="ach-card"><div class="ach-icon" style="color:var(--gold);font-size:1.3rem;font-family:'Playfair Display',serif;">03</div><div class="ach-title">B.Ed — Grade A</div><p class="ach-body">Completed Bachelor of Education with an A grade at SNGC, University of Mumbai, demonstrating academic excellence.</p></div>
-    <div class="ach-card"><div class="ach-icon" style="color:var(--gold);font-size:1.3rem;font-family:'Playfair Display',serif;">04</div><div class="ach-title">5-Year Teaching Enterprise</div><p class="ach-body">Founded and ran Roshini Classes independently for 5 years, teaching students across grades 1–12 with a self-built curriculum.</p></div>
-  </div>
-  <div class="section-divider"></div>
-</section>
-
-<section id="ask-me" style="max-width:1000px;margin:0 auto;padding:4rem 2rem;">
-  <div class="reveal">
-    <p class="section-label">Chapter 05</p>
-    <h2 class="section-title">Ask Ariyanka</h2>
-    <p style="color:rgba(245,240,232,0.55);font-size:0.88rem;margin-top:1rem;margin-bottom:2rem;">Have a question about my work or background? Ask me directly.</p>
-  </div>
-  <div id="ai-bot" class="reveal">
-    <div class="bot-header">
-      <div class="bot-avatar">A</div>
-      <div>
-        <div class="bot-name">Ariyanka Saranya Murugan</div>
-        <div class="bot-status">Online · Ask me anything</div>
+        <div class="ai-name">Ariyanka Saranya Murugan</div>
+        <div class="ai-stat"><span class="ai-dot"></span>Online · Ready to answer</div>
       </div>
     </div>
-    <div class="quick-chips">
-      <button class="chip" onclick="askChip('What books have you worked on?')">Book projects</button>
-      <button class="chip" onclick="askChip('What are your key skills?')">Key skills</button>
-      <button class="chip" onclick="askChip('Tell me about your education')">Education</button>
-      <button class="chip" onclick="askChip('Are you available for freelance work?')">Availability</button>
+    <div class="chat-win" id="chat-win">
+      <div class="chat-msg bot">Hi! I am Ariyanka. Ask me anything about the books I have worked on, my experience, education, or how I can help with your next project.</div>
+      <div class="typing-ind" id="typing"><span></span><span></span><span></span></div>
     </div>
-    <div class="chat-window" id="chat-window">
-      <div class="msg bot">Hi! I am Ariyanka. Ask me anything about my experience, the books I have worked on, or my background in education and editorial project management.</div>
-      <div class="typing-indicator" id="typing"><span></span><span></span><span></span></div>
+    <div class="chips">
+      <button class="chip" onclick="qc('What books have you worked on?')">Book projects</button>
+      <button class="chip" onclick="qc('What are your key skills?')">Key skills</button>
+      <button class="chip" onclick="qc('Tell me about your education')">Education</button>
+      <button class="chip" onclick="qc('Are you open to freelance work?')">Availability</button>
     </div>
-    <div class="chat-input-row">
-      <input class="chat-input" id="chat-input" placeholder="Ask Ariyanka something..." type="text"/>
-      <button class="chat-send" onclick="sendChat()">Send</button>
+    <div class="chat-row">
+      <input class="chat-inp" id="chat-inp" placeholder="Ask Ariyanka something..." type="text"/>
+      <button class="chat-send" onclick="send()">Send</button>
     </div>
   </div>
-  <div class="section-divider"></div>
-</section>
+</div>
 
-<section id="contact" style="max-width:1000px;margin:0 auto;padding:4rem 2rem;">
-  <div class="reveal">
-    <p class="section-label">Chapter 06</p>
-    <h2 class="section-title">Get in Touch</h2>
-    <p style="color:rgba(245,240,232,0.5);font-size:0.88rem;margin-top:1rem;margin-bottom:0;">Looking to collaborate on a book, curriculum, or editorial project? I would love to hear from you.</p>
+<!-- CONTACT -->
+<div class="div-line"></div>
+<div class="section-wrap" id="contact">
+  <div class="rev"><p class="section-label">Chapter 06</p><h2 class="section-heading">Get In <span class="stroke">Touch</span></h2></div>
+  <p style="color:rgba(245,240,232,0.45);font-size:0.85rem;margin-top:1rem;">Looking to collaborate on a book, curriculum, or editorial project? I would love to hear from you.</p>
+  <div class="contact-grid-3d">
+    <div class="cc-card rev" style="transition-delay:0.05s"><div class="cc-ico"><i class="ti ti-mail" aria-hidden="true"></i></div><div class="cc-title">Email Me</div><p class="cc-sub">Always happy to talk about projects and opportunities.</p><a class="cc-link" href="mailto:ariyankasaranya@gmail.com">ariyankasaranya@gmail.com</a></div>
+    <div class="cc-card rev" style="transition-delay:0.12s"><div class="cc-ico"><i class="ti ti-brand-linkedin" aria-hidden="true"></i></div><div class="cc-title">LinkedIn</div><p class="cc-sub">Connect professionally and grow our networks together.</p><a class="cc-link" href="https://www.linkedin.com/in/ariyanka-saranya-murugan-468871235" target="_blank">View Profile</a></div>
+    <div class="cc-card rev" style="transition-delay:0.19s"><div class="cc-ico"><i class="ti ti-file-cv" aria-hidden="true"></i></div><div class="cc-title">Resume</div><p class="cc-sub">Download my CV to see full experience and qualifications.</p><button class="cc-link" onclick="alert('Resume download coming soon!')">Download CV</button></div>
+    <div class="cc-card rev" style="transition-delay:0.26s"><div class="cc-ico"><i class="ti ti-map-pin" aria-hidden="true"></i></div><div class="cc-title">Based in Mumbai</div><p class="cc-sub">Dharavi, Mumbai 400017. Open to remote and on-site roles.</p><span class="cc-link" style="cursor:default;opacity:0.55;">Mumbai, India</span></div>
   </div>
-  <div class="contact-cards reveal">
-    <div class="contact-card">
-      <div class="cc-icon"><i class="ti ti-mail" aria-hidden="true"></i></div>
-      <div class="cc-title">Email Me</div>
-      <p class="cc-sub">Always happy to talk about projects, opportunities, or books.</p>
-      <a class="cc-btn" href="mailto:ariyankasaranya@gmail.com">ariyankasaranya@gmail.com</a>
-    </div>
-    <div class="contact-card">
-      <div class="cc-icon"><i class="ti ti-brand-linkedin" aria-hidden="true"></i></div>
-      <div class="cc-title">LinkedIn</div>
-      <p class="cc-sub">Let us connect professionally and grow our networks together.</p>
-      <a class="cc-btn" href="https://www.linkedin.com/in/ariyanka-saranya-murugan-468871235" target="_blank">View Profile</a>
-    </div>
-    <div class="contact-card">
-      <div class="cc-icon"><i class="ti ti-file-cv" aria-hidden="true"></i></div>
-      <div class="cc-title">Resume</div>
-      <p class="cc-sub">Download my CV to see my full experience and qualifications.</p>
-      <button class="cc-btn" onclick="alert('Resume download coming soon!')">Download CV</button>
-    </div>
-    <div class="contact-card">
-      <div class="cc-icon"><i class="ti ti-map-pin" aria-hidden="true"></i></div>
-      <div class="cc-title">Based in Mumbai</div>
-      <p class="cc-sub">Dharavi, Mumbai — 400017. Open to remote and on-site roles.</p>
-      <span class="cc-btn" style="cursor:default;opacity:0.6;">Mumbai, India</span>
-    </div>
-  </div>
-</section>
+</div>
 
+<div class="div-line"></div>
 <footer>
-  <p style="font-family:'Playfair Display',serif;font-size:0.9rem;color:rgba(201,168,76,0.4);margin-bottom:0.5rem;">Ariyanka Saranya Murugan</p>
+  <p class="fl">Ariyanka Saranya Murugan</p>
   <p>2025 · Editorial Project Manager · Book Design · Mumbai, India</p>
 </footer>
 
 <script>
-  const revealEls = document.querySelectorAll('.reveal, .tl-item');
-  const obs = new IntersectionObserver((entries) => {
-    entries.forEach((e, i) => {
-      if (e.isIntersecting) setTimeout(() => e.target.classList.add('visible'), i * 80);
-    });
-  }, { threshold: 0.12 });
-  revealEls.forEach(el => obs.observe(el));
+/* ── LOADER ── */
+const loaderMsgs=['Opening the book...','Turning pages...','Ready!'];
+let li=0;
+const ldrTxt=document.getElementById('ldr-txt');
+const ldrInt=setInterval(()=>{li++;if(li<loaderMsgs.length)ldrTxt.textContent=loaderMsgs[li];},700);
+setTimeout(()=>{clearInterval(ldrInt);document.getElementById('loader').classList.add('done');},2000);
 
-  const CONTEXT = `You are Ariyanka Saranya Murugan herself, answering questions in first person as if you are directly talking to a recruiter or collaborator. Be warm, confident, concise (2-4 sentences). Never say "Ariyanka" in third person — always use "I", "my", "me". Speak naturally, professionally.
+/* ── PARTICLES ── */
+function spawnParticle(){
+  const p=document.createElement('div');
+  p.className='particle';
+  const s=Math.random()*4+2;
+  p.style.cssText=`width:${s}px;height:${s}px;left:${Math.random()*100}%;animation-duration:${Math.random()*8+6}s;animation-delay:${Math.random()*4}s;`;
+  document.getElementById('hero').appendChild(p);
+  setTimeout(()=>p.remove(),(Math.random()*8+6)*1000+4000);
+}
+for(let i=0;i<12;i++)setTimeout(spawnParticle,i*400);
+setInterval(spawnParticle,1200);
 
-  Facts about you:
-  - Editorial Project Manager and Book Designer based in Mumbai, India
-  - Managed "Decoding B2B Marketing" (business book) at Zebralearn — handled review at every stage, resource optimisation, timeline planning and full execution
-  - Curriculum Developer at Birla Open Minds (2023): created academic math textbooks, teacher guides, assessments, scholarship papers, academic videos
-  - Academic Support Executive at Birla Open Minds Brainiacs (2022): coordinating students/parents/teachers, scheduling, scriptwriting, content creation
-  - Academic Co-ordinator (ERP) at ITM Institute (2022): managed academics and exams across 2 branches, won the Pat on the Back Award
-  - Maths and Science substitute teacher at Bombay Assemblies of God Day School (2021)
-  - Founded Roshini Classes (2017): ran own tuition for 5 years, grades 1–12
-  - Content Writer at V2Solutions (Nov 2024): AI tool content, Adobe stock video descriptions
-  - Education: B.Ed Grade A from SNGC University of Mumbai (2022), BSc Maths Grade B from SIES University of Mumbai (2019)
-  - Languages: English, Hindi, Tamil, Marathi
-  - Skills: MS Office, Project Management, Curriculum Design, Content Strategy
-  - Contact: ariyankasaranya@gmail.com
-  - LinkedIn: https://www.linkedin.com/in/ariyanka-saranya-murugan-468871235
-  - Open to editorial project management, curriculum development, and book design projects`;
+/* ── HERO BOOK 3D MOUSE PARALLAX ── */
+document.getElementById('hero').addEventListener('mousemove',e=>{
+  const{innerWidth:w,innerHeight:h}=window;
+  const rx=(e.clientY/h-0.5)*10;
+  const ry=(e.clientX/w-0.5)*-12;
+  const book=document.querySelector('.book-3d-hero');
+  if(book)book.style.transform=`translateY(-50%) rotateX(${rx}deg) rotateY(${ry-18}deg)`;
+});
 
-  async function callBot(userMsg) {
-    const typing = document.getElementById('typing');
-    typing.style.display = 'flex';
-    const win = document.getElementById('chat-window');
-    win.scrollTop = win.scrollHeight;
-    try {
-      const res = await fetch('https://api.anthropic.com/v1/messages', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          model: 'claude-sonnet-4-6',
-          max_tokens: 1000,
-          system: CONTEXT,
-          messages: [{ role: 'user', content: userMsg }]
-        })
-      });
-      const data = await res.json();
-      return data.content?.[0]?.text || "Please reach out to me directly at ariyankasaranya@gmail.com — I would love to connect!";
-    } catch {
-      return "I seem to be having a brief moment — please try again or reach me at ariyankasaranya@gmail.com!";
-    } finally {
-      typing.style.display = 'none';
-    }
-  }
+/* ── INTERSECTION REVEALS ── */
+const obs=new IntersectionObserver(entries=>{
+  entries.forEach((e,i)=>{if(e.isIntersecting)setTimeout(()=>e.target.classList.add('vis'),i*60);});
+},{threshold:0.1});
+document.querySelectorAll('.rev,.rev-l,.tl-entry').forEach(el=>obs.observe(el));
 
-  function addMsg(text, who) {
-    const win = document.getElementById('chat-window');
-    const typing = document.getElementById('typing');
-    const div = document.createElement('div');
-    div.className = `msg ${who}`;
-    div.textContent = text;
-    win.insertBefore(div, typing);
-    win.scrollTop = win.scrollHeight;
-  }
+/* ── PAGE-TURN ACHIEVEMENTS ── */
+let curAch=0;
+document.getElementById('ach-tabs').addEventListener('click',e=>{
+  const tab=e.target.closest('.ach-tab');
+  if(!tab)return;
+  const idx=+tab.dataset.idx;
+  if(idx===curAch)return;
+  const pages=document.querySelectorAll('.ach-page');
+  const tabs=document.querySelectorAll('.ach-tab');
+  pages[curAch].classList.add('exit');
+  setTimeout(()=>{pages[curAch].classList.remove('active','exit');},380);
+  tabs[curAch].classList.remove('active');
+  curAch=idx;
+  setTimeout(()=>{pages[curAch].classList.add('active');},120);
+  tabs[curAch].classList.add('active');
+});
 
-  async function sendChat() {
-    const inp = document.getElementById('chat-input');
-    const msg = inp.value.trim();
-    if (!msg) return;
-    inp.value = '';
-    addMsg(msg, 'user');
-    const reply = await callBot(msg);
-    addMsg(reply, 'bot');
-  }
+/* ── AI BOT ── */
+const SYS=`You are Ariyanka Saranya Murugan speaking in first person directly to a recruiter or collaborator. Answer warmly, confidently and concisely (2-4 sentences max). Always use "I", "my", "me" — never say your own name in third person. No emojis.
 
-  function askChip(q) {
-    document.getElementById('chat-input').value = q;
-    sendChat();
-  }
+Facts: Editorial Project Manager based in Mumbai. Project managed "Decoding B2B Marketing" (business book) at Zebralearn — review at every stage, resource optimisation, timeline planning, full execution. Curriculum Developer at Birla Open Minds (2023): math textbooks, teacher guides, assessments, scholarship papers, academic videos. Academic Support Executive at Birla Open Minds Brainiacs (2022): students/parents/teachers coordination, scheduling, scriptwriting. Academic Co-ordinator ERP at ITM Institute (2022): managed academics and exams across 2 branches, won Pat on the Back Award. Maths and Science substitute teacher at Bombay Assemblies of God Day School (2021). Founded Roshini Classes (2017), ran tuition 5 years grades 1–12. Content Writer at V2Solutions (Nov 2024): AI tool content, Adobe stock video descriptions. Education: B.Ed Grade A SNGC University of Mumbai (2022), BSc Maths Grade B SIES University of Mumbai (2019), HSC Grade A, SSC Grade A. Languages: English, Hindi, Tamil, Marathi. Skills: MS Office, Project Management, Curriculum Design, Content Strategy. Contact: ariyankasaranya@gmail.com. LinkedIn: https://www.linkedin.com/in/ariyanka-saranya-murugan-468871235. Open to editorial project management, curriculum development, book design projects.`;
 
-  document.getElementById('chat-input').addEventListener('keydown', e => {
-    if (e.key === 'Enter') sendChat();
-  });
+async function callAI(msg){
+  const t=document.getElementById('typing');
+  t.style.display='flex';
+  const w=document.getElementById('chat-win');
+  w.scrollTop=w.scrollHeight;
+  try{
+    const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:1000,system:SYS,messages:[{role:'user',content:msg}]})});
+    const d=await r.json();
+    return d.content?.[0]?.text||'Please reach out to me at ariyankasaranya@gmail.com — I would love to connect!';
+  }catch{return 'I seem to have a brief moment. Please try again or write to me at ariyankasaranya@gmail.com!';}
+  finally{t.style.display='none';}
+}
+function addMsg(txt,who){
+  const w=document.getElementById('chat-win');
+  const t=document.getElementById('typing');
+  const d=document.createElement('div');
+  d.className=`chat-msg ${who}`;d.textContent=txt;
+  w.insertBefore(d,t);w.scrollTop=w.scrollHeight;
+}
+async function send(){
+  const inp=document.getElementById('chat-inp');
+  const msg=inp.value.trim();if(!msg)return;
+  inp.value='';addMsg(msg,'me');
+  const r=await callAI(msg);addMsg(r,'bot');
+}
+function qc(q){document.getElementById('chat-inp').value=q;send();}
+document.getElementById('chat-inp').addEventListener('keydown',e=>{if(e.key==='Enter')send();});
 </script>
